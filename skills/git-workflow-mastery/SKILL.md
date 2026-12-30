@@ -1,10 +1,7 @@
 ---
 name: git-workflow-mastery
 description: >-
-  Git 全生命周期研发工作流、分支治理、变基冲突安全化解、Conventional Commits 原子提交与 .gitignore 分类治理生产级规范技能。
-  当任务涉及 Git 分支协作、提交规范、变基冲突化解、stash/restore 或 .gitignore 治理时自动激活。
-  覆盖日常分支协作 (feature/bugfix/hotfix)、暂存与恢复 (stash/restore)、变基与冲突分步化解、
-  完成即提交与连续微调合并 (--amend)、.gitignore 动态四大类维护以及防破坏性强制推送 (Safety Redlines)。
+  Git 分支协作、变基冲突化解、精准暂存、Conventional Commits 中文提交与 .gitignore 治理规范。当任务涉及任何 Git 操作时自动激活。
 ---
 
 # Git 全场景日常操作与提交治理规范 (Git Workflow Mastery Skill)
