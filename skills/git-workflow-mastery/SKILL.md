@@ -12,37 +12,33 @@ description: >-
 
 ## 1. 核心铁律与绝对红线 (Core Redlines)
 
-1. 🚨 **完成即提交与微调合并 (Done Means Commit & Amend Gate)**：
-   - 任务完成且自动化测试/编译通过后，主动执行本地 Git 提交闭环；
-   - **连续微调防碎片化**：若处于同一需求的多轮连续微调追问中，优先使用 `git commit --amend` 将微调收敛至当前未推送的 Commit，或待用户确认定稿后统一提交，防止制造碎片化 Commit 历史。
-2. 🚨 **精准显式暂存 (Precise Staging)**：
-   - **严禁使用 `git add .`**；必须显式指定当前会话修改的文件（`git add <file1> <file2>`），**严禁触碰当前会话未修改的存量 Dirty 文件**，防止临时日志、配置或二进制意外进仓。
-3. 🚨 **Conventional Commits 语义化规范**：
-   - 统一使用 `<type>(<scope>): <中文动宾描述>`（例如 `feat(auth): 增加微信登录回调校验`），禁止无意义提交信息。
-4. 🚨 **防破坏性强推与抹除禁令**：
-   - **严禁使用裸 `git push -f`**，强制推送必须使用带有租约锁的 `git push --force-with-lease`；
-   - 未经用户明确授权，严禁执行 `git reset --hard` 或 `git clean -fd`。
+1. 🚨 **单枝复用与受保护/环境分支隔离 (Branch Reuse & Env Isolation Gate)**：
+   - **禁止小需求连环起分支**：若当前位于受保护主干或环境分支，先基于干净基线创建 **1 个**工作分支；**一旦已处于当前开发分支，后续关联小需求、优化或修复必须继续复用当前分支**，严禁“一轮会话 10 个小需求起 10 个分支”导致漏提交与来回合并（仅跨独立大模块且用户要求隔离，或上一分支已合入收口时才新建）；
+   - **主干/环境分支隔离与禁静默回合并**：尽量不直接操作 `main`/`master` 及 `dev`/`dev-test`/`test`/`stage` 等分支；**严禁以 `test`/`dev-test` 等测试分支作为切新分支基线，严禁将其静默合并（`merge`/`rebase`/`cherry-pick`）回 `dev` 或 `main`/`master`**（防废案与未验收代码污染上线），任何跨分支合并前必须获用户明确确认。
+2. 🚨 **完成即提交与微调合并 (Done Means Commit & Amend Gate)**：
+   - 任务完成且测试/编译通过后主动执行提交；同一需求多轮连续微调优先 `git commit --amend` 收敛至未推送 Commit，防碎片化历史。
+3. 🚨 **精准显式暂存 (Precise Staging)**：
+   - **严禁 `git add .`**；仅显式 `git add <file1> <file2>` 当前修改文件，**严禁触碰存量 Dirty 文件**。
+4. 🚨 **Conventional Commits 与防破坏性强推**：
+   - 提交统一 `<type>(<scope>): <中文动宾描述>`；**严禁裸 `git push -f`**（改用 `--force-with-lease`），未经授权严禁 `git reset --hard` 或 `git clean -fd`。
 
 ---
 
 ## 2. 标准开发工作流 (Standard Workflow)
 
-1. **变基拉取**：从主干拉取最新代码采用 `git pull --rebase origin main`；
-2. **特性开发**：基于语义化分支（`feature/`、`bugfix/`）独立演进；
-3. **差异自检**：运行 `git diff` 与 `git status -s` 核对真实变更并隔离存量未追踪文件；
-4. **精准暂存**：将当前任务修改的业务代码与同频更新的架构文档精准 `git add`；
-5. **原子交付**：执行首次 Commit 或同任务 `--amend`，输出 Short Commit Hash 与中文动宾描述。
+1. **基线核验**：`git branch --show-current` 确认所在分支与远端基线（`git pull --rebase`）；
+2. **分支分流**：在主干/环境分支时基于干净基线起 1 个工作分支（禁用 `test`/`dev-test` 作基线）；已处于开发分支则原地复用推进；
+3. **差异自检**：`git diff` 与 `git status -s` 核对真实变更并隔离存量未追踪文件；
+4. **精准暂存与原子交付**：显式暂存代码与同频更新的文档，执行首次 Commit 或同任务 `--amend`，输出 Short Commit Hash；跨分支合并须显式征询确认。
 
 ---
 
 ## 3. 渐进式专业参考手册 (Progressive Disclosure References)
 
-根据具体涉及的业务场景，**按需查阅 `references/` 目录下的专门规约**，禁止一次性全量加载：
-
 | 场景模块 | 参考子文档 | 核心涵盖规范 |
 | :--- | :--- | :--- |
-| **分支策略与暂存** | [01_branching_and_stash.md](references/01_branching_and_stash.md) | • feature/bugfix/hotfix 分支命名字典<br>• `git stash push -m` 备注暂存与安全恢复 |
-| **变基与冲突化解** | [02_rebase_and_conflict_resolution.md](references/02_rebase_and_conflict_resolution.md) | • 线性历史变基同步主干流程<br>• 冲突 4 步标准化化解与 `rebase --abort` 逃生门 |
-| **原子提交与精准暂存**| [03_conventional_commits_and_staging.md](references/03_conventional_commits_and_staging.md) | • Conventional Commits 格式与常用 Type 字典<br>• 显式精准暂存与连续微调合并 (`--amend`) |
-| **.gitignore 四大分类** | [04_gitignore_four_tier_template.md](references/04_gitignore_four_tier_template.md) | • 凭证、构建产物、依赖包与临时日志四大分块<br>• 动态感知与标准模板维护 |
-| **安全红线与 Reflog** | [05_safety_guardrails_and_reflog.md](references/05_safety_guardrails_and_reflog.md) | • `--force-with-lease` 租约推送防覆写红线<br>• `git reflog` 撤销误操作自愈急救 |
+| **分支策略、防污染与暂存** | [01_branching_and_stash.md](references/01_branching_and_stash.md) | • 四级分支边界、单会话复用与禁 `test`/`dev-test` 静默回合并<br>• `git stash push -m` 备注暂存与安全恢复 |
+| **变基与冲突化解** | [02_rebase_and_conflict_resolution.md](references/02_rebase_and_conflict_resolution.md) | • 线性历史变基同步主干流程与冲突 4 步化解、`rebase --abort` 逃生门 |
+| **原子提交与精准暂存**| [03_conventional_commits_and_staging.md](references/03_conventional_commits_and_staging.md) | • Conventional Commits 字典、显式精准暂存与 `--amend` 收敛 |
+| **.gitignore 四大分类** | [04_gitignore_four_tier_template.md](references/04_gitignore_four_tier_template.md) | • 凭证、构建产物、依赖包与临时日志四大分块与动态模板维护 |
+| **安全红线与 Reflog** | [05_safety_guardrails_and_reflog.md](references/05_safety_guardrails_and_reflog.md) | • `--force-with-lease` 租约推送与 `git reflog` 误操作自愈急救 |
